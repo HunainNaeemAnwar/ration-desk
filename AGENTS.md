@@ -47,7 +47,7 @@
 ## 8. Safety and Data
 
 - Use made-up data only; never use real names, CNICs, or phone numbers.
-- Never display a full CNIC or phone number on screen or in CSV exports.
+- Never display a full CNIC on screen or in CSV exports.
 - Never commit secrets, `.env` values, or credit card details.
 
 ## 9. Task Done Checklist
@@ -61,4 +61,4 @@
 - Keep all exported names, inputs, and outputs unchanged; build internals only:
   `AREAS`, `ITEMS`, `Area`, `Item`, `Status`, `FamilyInput`, `Family`, `Fail`, `Result`, `MonthlyReport`, `DeskData`, `RationDesk`, `maskCnic`, `createRationDesk`.
 - No React, `localStorage`, or database code in `lib/ration-desk.ts`.
-- Add `maskPhone` (and any new change-card input) to `lib/ration-desk.ts` and this list.
+- Add any new change-card input to `lib/ration-desk.ts` and this list.
