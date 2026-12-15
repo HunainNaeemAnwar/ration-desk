@@ -70,6 +70,13 @@ type StoredState = {
 const VALID_STATUSES: readonly Status[] = ["eligible", "review", "not_eligible"];
 const CNIC_RE = /^\d{5}-\d{7}-\d$/;
 const PHONE_RE = /^03\d{9}$/;
+const LOW_STOCK_THRESHOLDS: Record<Item, number> = {
+  flour: 200,
+  rice: 200,
+  sugar: 100,
+  oil: 100,
+  daal: 100,
+};
 
 function createEmptyStock(): Record<Item, number> {
   return { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
@@ -230,16 +237,25 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return found ? { ...found } : undefined;
     },
 
-    addStock(): Result {
-      throw new Error("Not built yet");
+    addStock(item: string, quantity: number): Result {
+      if (typeof item !== "string" || !(ITEMS as readonly string[]).includes(item)) {
+        return { ok: false, error: "Choose an item from the list" };
+      }
+
+      if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity <= 0) {
+        return { ok: false, error: "Quantity must be a whole number above 0" };
+      }
+
+      state.stock[item as Item] += quantity;
+      return { ok: true };
     },
 
     getStock(): Record<Item, number> {
-      throw new Error("Not built yet");
+      return { ...state.stock };
     },
 
     getLowStockItems(): Item[] {
-      throw new Error("Not built yet");
+      return ITEMS.filter((item) => state.stock[item] < LOW_STOCK_THRESHOLDS[item]);
     },
 
     distribute(): Result<{ slip: string; package: Record<Item, number> }> {
