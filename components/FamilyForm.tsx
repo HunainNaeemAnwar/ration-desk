@@ -20,6 +20,7 @@ export function FamilyForm({ onRegister }: FamilyFormProps) {
   const [area, setArea] = useState<string>(AREAS[0]);
   const [members, setMembers] = useState("4");
   const [income, setIncome] = useState("");
+  const [hasDisabledEarner, setHasDisabledEarner] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastStatus, setLastStatus] = useState<Status | null>(null);
 
@@ -38,6 +39,7 @@ export function FamilyForm({ onRegister }: FamilyFormProps) {
       area,
       members: parsedMembers,
       income: parsedIncome,
+      hasDisabledEarner,
     });
 
     if (!res.ok) {
@@ -52,6 +54,7 @@ export function FamilyForm({ onRegister }: FamilyFormProps) {
     setArea(AREAS[0]);
     setMembers("4");
     setIncome("");
+    setHasDisabledEarner(false);
   }
 
   return (
@@ -124,6 +127,15 @@ export function FamilyForm({ onRegister }: FamilyFormProps) {
             />
           </label>
         </div>
+
+        <label className="checkbox-field">
+          <input
+            type="checkbox"
+            checked={hasDisabledEarner}
+            onChange={(e) => setHasDisabledEarner(e.target.checked)}
+          />
+          <span>Earner is a person with a disability (exempt from Rs 10,000 minimum)</span>
+        </label>
 
         <div className="form-actions">
           <button type="submit" className="btn-primary">

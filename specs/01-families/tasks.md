@@ -13,7 +13,7 @@
 - [x] Last: run `npm test` and `npm run build`, set `specs/01-families/spec.md` status to Done | Done when: both are green
 
 ### Change 1: Minimum income 10,000 + disabled earner exception
-- [ ] C1-1: Update `tests/01-families.test.ts` (update old `< 10,000` income test to pass `hasDisabledEarner: true`, and add R6-b & R6-c tests) | Done when: new tests fail before code change
-- [ ] C1-2: Add `hasDisabledEarner?: boolean` to `FamilyInput` & `Family` in `lib/ration-desk.ts`, enforce `income >= 10000 || hasDisabledEarner`, and document in `AGENTS.md` Section 10 | Done when: all `tests/01-families.test.ts` pass
-- [ ] C1-3: Add disabled earner checkbox to `components/FamilyForm.tsx` and indicator in `components/FamilyTable.tsx` | Done when: UI works cleanly
-- [ ] C1-4: Run `npm test` and `npm run build`, set `specs/01-families/spec.md` status to Done | Done when: all 5 test suites pass and build succeeds
+- [x] C1-1: Update `tests/01-families.test.ts` (update old `< 10,000` income test to pass `hasDisabledEarner: true`, and add R6-b & R6-c tests) | Done when: new tests fail before code change
+- [x] C1-2: Add `hasDisabledEarner?: boolean` to `FamilyInput` & `Family` in `lib/ration-desk.ts`, enforce `income >= 10000 || hasDisabledEarner`, and document in `AGENTS.md` Section 10 | Done when: all `tests/01-families.test.ts` pass
+- [x] C1-3: Add disabled earner checkbox to `components/FamilyForm.tsx` and indicator in `components/FamilyTable.tsx` | Done when: UI works cleanly
+- [x] C1-4: Run `npm test` and `npm run build`, set `specs/01-families/spec.md` status to Done | Done when: all 5 test suites pass and build succeeds

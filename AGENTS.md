@@ -61,7 +61,8 @@
 - Keep all exported names, inputs, and outputs unchanged; build internals only:
   `AREAS`, `ITEMS`, `Area`, `Item`, `Status`, `FamilyInput`, `Family`, `Fail`, `Result`, `MonthlyReport`, `DeskData`, `RationDesk`, `maskCnic`, `createRationDesk`.
 - No React, `localStorage`, or database code in `lib/ration-desk.ts`.
-- Add any new change-card input to `lib/ration-desk.ts` and this list.
+- Add any new change-card input to `lib/ration-desk.ts` and this list:
+  - `FamilyInput.hasDisabledEarner?: boolean` (Change 1: exempts family from minimum Rs 10,000 monthly income requirement)
 
 <!-- BEGIN:nextjs-agent-rules -->
 
