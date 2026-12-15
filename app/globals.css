@@ -243,3 +243,23 @@ h2 {
   font-size: 14px;
   font-weight: 600;
 }
+
+.report-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.report-stat {
+  margin: 8px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+}

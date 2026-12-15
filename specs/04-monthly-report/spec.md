@@ -2,7 +2,7 @@
 
 - **Requirements:** R22–R26 (`CLIENT-BRIEF.md`)
 - **Contract:** `MonthlyReport`, `getMonthlyReport(month)` in `lib/ration-desk.ts`
-- **Status:** Draft
+- **Status:** Done
 
 ## Goal
 

@@ -78,6 +78,7 @@ const VALID_STATUSES: readonly Status[] = ["eligible", "review", "not_eligible"]
 const CNIC_RE = /^\d{5}-\d{7}-\d$/;
 const PHONE_RE = /^03\d{9}$/;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const LOW_STOCK_THRESHOLDS: Record<Item, number> = {
   flour: 200,
   rice: 200,
@@ -383,8 +384,47 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return { ok: true, slip, package: { ...pkg } };
     },
 
-    getMonthlyReport(): MonthlyReport {
-      throw new Error("Not built yet");
+    getMonthlyReport(month: string): MonthlyReport {
+      if (typeof month !== "string" || !MONTH_RE.test(month)) {
+        throw new Error("Invalid month. Use YYYY-MM.");
+      }
+
+      const byArea = Object.fromEntries(AREAS.map((area) => [area, 0])) as Record<
+        Area,
+        number
+      >;
+      const stockUsed = Object.fromEntries(ITEMS.map((item) => [item, 0])) as Record<
+        Item,
+        number
+      >;
+      const familyByCnic = new Map(state.families.map((f) => [f.cnic, f]));
+      const monthPrefix = `${month}-`;
+      const monthDistributions = state.distributions.filter((d) =>
+        d.date.startsWith(monthPrefix)
+      );
+      const servedCnics = new Set<string>();
+
+      for (const dist of monthDistributions) {
+        servedCnics.add(dist.cnic);
+        const family = familyByCnic.get(dist.cnic);
+        if (family && family.area in byArea) {
+          byArea[family.area as Area] += 1;
+        }
+        for (const item of ITEMS) {
+          stockUsed[item] += dist.package[item];
+        }
+      }
+
+      const notServed = state.families
+        .filter((f) => f.status === "eligible" && !servedCnics.has(f.cnic))
+        .map((f) => f.cnic);
+
+      return {
+        familiesServed: monthDistributions.length,
+        byArea,
+        stockUsed,
+        notServed,
+      };
     },
 
     getData(): DeskData {
