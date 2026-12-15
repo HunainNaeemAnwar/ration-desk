@@ -6,6 +6,7 @@ import {
   type DeskData,
   type Family,
   type FamilyInput,
+  type Item,
   type RationDesk,
   type Result,
   type Status,
@@ -14,7 +15,10 @@ import { loadDeskData, saveDeskData } from "@/lib/storage";
 
 type DeskContextValue = {
   families: Family[];
+  stock: Record<Item, number>;
+  lowStockItems: Item[];
   registerFamily: (input: FamilyInput) => Result<{ status: Status }>;
+  addStock: (item: string, quantity: number) => Result;
 };
 
 const DeskContext = createContext<DeskContextValue | null>(null);
@@ -28,27 +32,50 @@ function extractFamilies(data: DeskData): Family[] {
 
 export function DeskProvider({ children }: { children: React.ReactNode }) {
   const deskRef = useRef<RationDesk>(createRationDesk());
-  const [families, setFamilies] = useState<Family[]>([]);
+  const [families, setFamilies] = useState<Family[]>(() =>
+    extractFamilies(deskRef.current.getData()),
+  );
+  const [stock, setStock] = useState<Record<Item, number>>(() =>
+    deskRef.current.getStock(),
+  );
+  const [lowStockItems, setLowStockItems] = useState<Item[]>(() =>
+    deskRef.current.getLowStockItems(),
+  );
+
+  function syncFromDesk() {
+    const data = deskRef.current.getData();
+    setFamilies(extractFamilies(data));
+    setStock(deskRef.current.getStock());
+    setLowStockItems(deskRef.current.getLowStockItems());
+    return data;
+  }
 
   useEffect(() => {
     const saved = loadDeskData();
-    const loaded = createRationDesk(saved);
-    deskRef.current = loaded;
-    setFamilies(extractFamilies(loaded.getData()));
+    deskRef.current = createRationDesk(saved);
+    syncFromDesk();
   }, []);
 
   function registerFamily(input: FamilyInput): Result<{ status: Status }> {
     const res = deskRef.current.registerFamily(input);
     if (res.ok) {
-      const data = deskRef.current.getData();
-      saveDeskData(data);
-      setFamilies(extractFamilies(data));
+      saveDeskData(syncFromDesk());
+    }
+    return res;
+  }
+
+  function addStock(item: string, quantity: number): Result {
+    const res = deskRef.current.addStock(item, quantity);
+    if (res.ok) {
+      saveDeskData(syncFromDesk());
     }
     return res;
   }
 
   return (
-    <DeskContext.Provider value={{ families, registerFamily }}>
+    <DeskContext.Provider
+      value={{ families, stock, lowStockItems, registerFamily, addStock }}
+    >
       {children}
     </DeskContext.Provider>
   );
