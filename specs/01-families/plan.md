@@ -10,7 +10,8 @@ Put all family validation, eligibility calculation, and masking rules in `lib/ra
 ## 2. Files
 | File | New or changed | What it does |
 |---|---|---|
-| `lib/ration-desk.ts` | changed | `maskCnic`, `registerFamily`, `getFamily`, `getData`, `createRationDesk` |
+| `lib/ration-desk.ts` | changed | `maskCnic`, `registerFamily`, `getFamily`, `getData`, `createRationDesk`, plus `hasDisabledEarner` on `FamilyInput` & `Family` |
+| `AGENTS.md` | changed | Document `hasDisabledEarner` change-card input in Section 10 |
 | `lib/storage.ts` | new | SSR-safe `localStorage` load and save using key `ration-desk-v1` |
 | `app/providers.tsx` | new | `DeskProvider` context that loads saved data and saves after mutations |
 | `app/layout.tsx` | changed | Wraps pages with `DeskProvider` and `Nav` |
@@ -33,6 +34,7 @@ Put all family validation, eligibility calculation, and masking rules in `lib/ra
       "area": "Orangi",
       "members": 4,
       "income": 24000,
+      "hasDisabledEarner": false,
       "status": "eligible"
     }
   ],
@@ -52,7 +54,7 @@ Put all family validation, eligibility calculation, and masking rules in `lib/ra
 | `createRationDesk(saved?)` | optional `DeskData` | `RationDesk` instance | safe load & isolation |
 
 ## 5. Screens
-- `/families`: A registration form with inputs for Head Name, CNIC (`42101-1234567-1`), Phone (`03001234567`), Area (select from `AREAS`), Family Members (`1–20`), and Monthly Income (Rs).
+- `/families`: A registration form with inputs for Head Name, CNIC (`42101-1234567-1`), Phone (`03001234567`), Area (select from `AREAS`), Family Members (`1–20`), Monthly Income (Rs), and a checkbox for "Earner is a person with a disability".
 - Submitting an invalid input shows the exact error message without saving.
 - Submitting a valid family saves it, shows a status badge (`eligible`, `review`, or `not_eligible`), and adds a row to the families table with masked CNIC.
 
@@ -65,6 +67,7 @@ Put all family validation, eligibility calculation, and masking rules in `lib/ra
 | R4 area outside list is refused | R4-a | `tests/01-families.test.ts` |
 | R5 invalid members (`0`, `21`, `3.5`, `NaN`) refused | R5-a | `tests/01-families.test.ts` |
 | R6 invalid income (`-500`, `1200.5`, `Infinity`) refused | R6-a | `tests/01-families.test.ts` |
+| R6-b income `< 10,000` without disabled earner refused; R6-c `< 10,000` with disabled earner accepted | R6-b, R6-c | `tests/01-families.test.ts` |
 | R7 duplicate CNIC is refused without overwriting | R7-a | `tests/01-families.test.ts` |
 | R8 eligibility boundaries (`8000`, `8001`, `12000`, `12001`, `0`) | R8-a..d | `tests/01-families.test.ts` |
 | R9 `maskCnic` hides middle digits | R9-a | `tests/01-families.test.ts` |

@@ -24,6 +24,7 @@ export type FamilyInput = {
   area: string;
   members: number;
   income: number; // monthly income of the whole family, in rupees
+  hasDisabledEarner?: boolean; // Change 1: exempts family from Rs 10,000 minimum income rule
 };
 
 export type Family = FamilyInput & { status: Status };
@@ -79,6 +80,7 @@ const CNIC_RE = /^\d{5}-\d{7}-\d$/;
 const PHONE_RE = /^03\d{9}$/;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+const MIN_INCOME = 10000;
 const LOW_STOCK_THRESHOLDS: Record<Item, number> = {
   flour: 200,
   rice: 200,
@@ -206,6 +208,14 @@ function validateFamilyInput(input: FamilyInput): Result<{ family: Omit<Family, 
     return { ok: false, error: "Income must be a whole number of rupees" };
   }
 
+  const hasDisabledEarner = input.hasDisabledEarner === true;
+  if (input.income < MIN_INCOME && !hasDisabledEarner) {
+    return {
+      ok: false,
+      error: "Minimum income is Rs 10,000 unless the earner has a disability",
+    };
+  }
+
   return {
     ok: true,
     family: {
@@ -215,6 +225,7 @@ function validateFamilyInput(input: FamilyInput): Result<{ family: Omit<Family, 
       area: input.area,
       members: input.members,
       income: input.income,
+      hasDisabledEarner,
     },
   };
 }

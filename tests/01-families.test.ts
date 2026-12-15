@@ -87,7 +87,14 @@ describe("01 Families: registration, eligibility, and masking", () => {
     }
 
     expect(
-      desk.registerFamily(makeFamily({ cnic: "42101-0000001-1", members: 1, income: 5000 })),
+      desk.registerFamily(
+        makeFamily({
+          cnic: "42101-0000001-1",
+          members: 1,
+          income: 5000,
+          hasDisabledEarner: true,
+        }),
+      ),
     ).toEqual({ ok: true, status: "eligible" });
     expect(
       desk.registerFamily(makeFamily({ cnic: "42101-0000002-1", members: 20, income: 160000 })),
@@ -104,6 +111,33 @@ describe("01 Families: registration, eligibility, and masking", () => {
         error: "Income must be a whole number of rupees",
       });
     }
+  });
+
+  it("R6-b: income below 10,000 without disabled earner is refused without saving", () => {
+    const desk = createRationDesk();
+    const res = desk.registerFamily(
+      makeFamily({ cnic: "42101-9000001-1", income: 9999 }),
+    );
+    expect(res).toEqual({
+      ok: false,
+      error: "Minimum income is Rs 10,000 unless the earner has a disability",
+    });
+    expect(desk.getFamily("42101-9000001-1")).toBeUndefined();
+    expect(desk.getData()).toMatchObject({ families: [] });
+  });
+
+  it("R6-c: income below 10,000 with disabled earner is accepted and eligible", () => {
+    const desk = createRationDesk();
+    const res = desk.registerFamily(
+      makeFamily({
+        cnic: "42101-9000002-1",
+        members: 4,
+        income: 5000,
+        hasDisabledEarner: true,
+      }),
+    );
+    expect(res).toEqual({ ok: true, status: "eligible" });
+    expect(desk.getFamily("42101-9000002-1")?.hasDisabledEarner).toBe(true);
   });
 
   it("R7-a: duplicate CNIC is refused without overwriting existing record", () => {
@@ -129,7 +163,14 @@ describe("01 Families: registration, eligibility, and masking", () => {
     const desk = createRationDesk();
 
     expect(
-      desk.registerFamily(makeFamily({ cnic: "42101-1000001-1", members: 4, income: 0 })),
+      desk.registerFamily(
+        makeFamily({
+          cnic: "42101-1000001-1",
+          members: 4,
+          income: 0,
+          hasDisabledEarner: true,
+        }),
+      ),
     ).toEqual({ ok: true, status: "eligible" });
 
     expect(

@@ -29,6 +29,7 @@ export function FamilyTable({ families }: FamilyTableProps) {
                 <th>Area</th>
                 <th>Members</th>
                 <th>Income (Rs)</th>
+                <th>Disabled Earner</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -41,6 +42,7 @@ export function FamilyTable({ families }: FamilyTableProps) {
                   <td>{family.area}</td>
                   <td>{family.members}</td>
                   <td>{family.income.toLocaleString()}</td>
+                  <td>{family.hasDisabledEarner ? "Yes" : "No"}</td>
                   <td>
                     <span className={`badge badge-${family.status}`}>
                       {STATUS_LABELS[family.status]}
