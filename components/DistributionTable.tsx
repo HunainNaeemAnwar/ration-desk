@@ -33,7 +33,12 @@ export function DistributionTable({ distributions, families }: DistributionTable
             <tbody>
               {rows.map((entry) => {
                 const family = familyByCnic.get(entry.cnic);
-                const sizeLabel = entry.package.flour >= 20 ? "Large" : "Small";
+                const sizeLabel =
+                  entry.package.flour >= 30
+                    ? "Extra Large"
+                    : entry.package.flour >= 20
+                      ? "Large"
+                      : "Small";
                 return (
                   <tr key={entry.slip}>
                     <td>

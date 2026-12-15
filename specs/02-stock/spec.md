@@ -1,7 +1,7 @@
 # Spec: Stock management and low-stock warnings
 
 - Feature: 02 Stock
-- Status: In Progress
+- Status: Done
 
 > A spec says WHAT and WHY. Do not write code, file names or libraries here.
 

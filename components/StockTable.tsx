@@ -9,13 +9,20 @@ type StockTableProps = {
 
 const ITEM_INFO: Record<
   Item,
-  { label: string; unit: string; threshold: number; small: number; large: number }
+  {
+    label: string;
+    unit: string;
+    threshold: number;
+    small: number;
+    large: number;
+    extraLarge: number;
+  }
 > = {
-  flour: { label: "Flour", unit: "kg", threshold: 200, small: 10, large: 20 },
-  rice: { label: "Rice", unit: "kg", threshold: 200, small: 5, large: 10 },
-  sugar: { label: "Sugar", unit: "kg", threshold: 100, small: 2, large: 4 },
-  oil: { label: "Oil", unit: "litres", threshold: 100, small: 2, large: 4 },
-  daal: { label: "Daal", unit: "kg", threshold: 100, small: 2, large: 4 },
+  flour: { label: "Flour", unit: "kg", threshold: 200, small: 10, large: 20, extraLarge: 30 },
+  rice: { label: "Rice", unit: "kg", threshold: 200, small: 5, large: 10, extraLarge: 15 },
+  sugar: { label: "Sugar", unit: "kg", threshold: 100, small: 2, large: 4, extraLarge: 6 },
+  oil: { label: "Oil", unit: "litres", threshold: 100, small: 2, large: 4, extraLarge: 6 },
+  daal: { label: "Daal", unit: "kg", threshold: 100, small: 2, large: 4, extraLarge: 6 },
 };
 
 export function StockTable({ stock, lowStockItems }: StockTableProps) {
@@ -75,7 +82,8 @@ export function StockTable({ stock, lowStockItems }: StockTableProps) {
                 <th>Item</th>
                 <th>Unit</th>
                 <th>Small (1–4 members)</th>
-                <th>Large (5+ members)</th>
+                <th>Large (5–7 members)</th>
+                <th>Extra Large (8+ members)</th>
               </tr>
             </thead>
             <tbody>
@@ -87,6 +95,7 @@ export function StockTable({ stock, lowStockItems }: StockTableProps) {
                     <td>{info.unit}</td>
                     <td>{info.small}</td>
                     <td>{info.large}</td>
+                    <td>{info.extraLarge}</td>
                   </tr>
                 );
               })}
