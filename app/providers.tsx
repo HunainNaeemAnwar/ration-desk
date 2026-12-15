@@ -7,6 +7,7 @@ import {
   type Family,
   type FamilyInput,
   type Item,
+  type MonthlyReport,
   type RationDesk,
   type Result,
   type Status,
@@ -31,6 +32,7 @@ type DeskContextValue = {
     cnic: string,
     date: string,
   ) => Result<{ slip: string; package: Record<Item, number> }>;
+  getMonthlyReport: (month: string) => MonthlyReport;
 };
 
 const DeskContext = createContext<DeskContextValue | null>(null);
@@ -110,6 +112,10 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
     return res;
   }
 
+  function getMonthlyReport(month: string): MonthlyReport {
+    return deskRef.current.getMonthlyReport(month);
+  }
+
   return (
     <DeskContext.Provider
       value={{
@@ -120,6 +126,7 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
         registerFamily,
         addStock,
         distribute,
+        getMonthlyReport,
       }}
     >
       {children}
