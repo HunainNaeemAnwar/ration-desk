@@ -59,17 +59,25 @@ export function maskCnic(cnic: string): string {
   return match ? `${match[1]}-*******-${match[2]}` : cnic;
 }
 
+type DistributionRecord = {
+  slip: string;
+  cnic: string;
+  date: string;
+  package: Record<Item, number>;
+};
+
 type StoredState = {
   version: 1;
   families: Family[];
   stock: Record<Item, number>;
-  distributions: unknown[];
+  distributions: DistributionRecord[];
   nextSlip: number;
 };
 
 const VALID_STATUSES: readonly Status[] = ["eligible", "review", "not_eligible"];
 const CNIC_RE = /^\d{5}-\d{7}-\d$/;
 const PHONE_RE = /^03\d{9}$/;
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const LOW_STOCK_THRESHOLDS: Record<Item, number> = {
   flour: 200,
   rice: 200,
@@ -77,6 +85,70 @@ const LOW_STOCK_THRESHOLDS: Record<Item, number> = {
   oil: 100,
   daal: 100,
 };
+const SMALL_PACKAGE: Record<Item, number> = {
+  flour: 10,
+  rice: 5,
+  sugar: 2,
+  oil: 2,
+  daal: 2,
+};
+const LARGE_PACKAGE: Record<Item, number> = {
+  flour: 20,
+  rice: 10,
+  sugar: 4,
+  oil: 4,
+  daal: 4,
+};
+
+function isValidDate(date: string): boolean {
+  if (typeof date !== "string") return false;
+  const match = DATE_RE.exec(date);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return (
+    dt.getUTCFullYear() === year &&
+    dt.getUTCMonth() === month - 1 &&
+    dt.getUTCDate() === day
+  );
+}
+
+function getPackageForMembers(members: number): Record<Item, number> {
+  return members <= 4 ? { ...SMALL_PACKAGE } : { ...LARGE_PACKAGE };
+}
+
+function formatSlip(num: number): string {
+  return `SLIP-${String(num).padStart(4, "0")}`;
+}
+
+function parseDistribution(raw: unknown): DistributionRecord | null {
+  if (!raw || typeof raw !== "object") return null;
+  const rec = raw as Record<string, unknown>;
+  if (typeof rec.slip !== "string" || rec.slip.trim().length === 0) return null;
+  if (typeof rec.cnic !== "string" || !CNIC_RE.test(rec.cnic)) return null;
+  if (typeof rec.date !== "string" || !isValidDate(rec.date)) return null;
+  if (!rec.package || typeof rec.package !== "object") return null;
+
+  const rawPkg = rec.package as Record<string, unknown>;
+  const pkg = createEmptyStock();
+  for (const item of ITEMS) {
+    const val = rawPkg[item];
+    if (typeof val !== "number" || !Number.isInteger(val) || val < 0) {
+      return null;
+    }
+    pkg[item] = val;
+  }
+
+  return {
+    slip: rec.slip,
+    cnic: rec.cnic,
+    date: rec.date,
+    package: pkg,
+  };
+}
 
 function createEmptyStock(): Record<Item, number> {
   return { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
@@ -189,11 +261,15 @@ function parseSavedState(saved: DeskData): StoredState {
     }
   }
 
-  const distributions = Array.isArray(raw.distributions)
-    ? raw.distributions.map((d) =>
-        typeof d === "object" && d !== null ? { ...(d as Record<string, unknown>) } : d,
-      )
-    : [];
+  const distributions: DistributionRecord[] = [];
+  if (Array.isArray(raw.distributions)) {
+    for (const d of raw.distributions) {
+      const parsed = parseDistribution(d);
+      if (parsed) {
+        distributions.push(parsed);
+      }
+    }
+  }
 
   const nextSlip =
     typeof raw.nextSlip === "number" && Number.isInteger(raw.nextSlip) && raw.nextSlip >= 1
@@ -258,8 +334,53 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return ITEMS.filter((item) => state.stock[item] < LOW_STOCK_THRESHOLDS[item]);
     },
 
-    distribute(): Result<{ slip: string; package: Record<Item, number> }> {
-      throw new Error("Not built yet");
+    distribute(cnic: string, date: string): Result<{ slip: string; package: Record<Item, number> }> {
+      if (typeof cnic !== "string" || !CNIC_RE.test(cnic)) {
+        return { ok: false, error: "CNIC must look like 42101-1234567-1" };
+      }
+
+      if (!isValidDate(date)) {
+        return { ok: false, error: "Date must be in YYYY-MM-DD format" };
+      }
+
+      const family = state.families.find((f) => f.cnic === cnic);
+      if (!family) {
+        return { ok: false, error: "No family found with this CNIC" };
+      }
+
+      if (family.status === "review") {
+        return { ok: false, error: "Family is under review and cannot receive ration" };
+      }
+      if (family.status === "not_eligible") {
+        return { ok: false, error: "Family is not eligible for ration" };
+      }
+
+      const month = date.slice(0, 7);
+      if (state.distributions.some((d) => d.cnic === cnic && d.date.slice(0, 7) === month)) {
+        return { ok: false, error: "Family already received ration this month" };
+      }
+
+      const pkg = getPackageForMembers(family.members);
+      for (const item of ITEMS) {
+        if (state.stock[item] < pkg[item]) {
+          return { ok: false, error: `Not enough ${item} in stock` };
+        }
+      }
+
+      for (const item of ITEMS) {
+        state.stock[item] -= pkg[item];
+      }
+
+      const slip = formatSlip(state.nextSlip);
+      state.nextSlip += 1;
+      state.distributions.push({
+        slip,
+        cnic,
+        date,
+        package: { ...pkg },
+      });
+
+      return { ok: true, slip, package: { ...pkg } };
     },
 
     getMonthlyReport(): MonthlyReport {
@@ -271,9 +392,10 @@ export function createRationDesk(saved?: DeskData): RationDesk {
         version: 1,
         families: state.families.map((f) => ({ ...f })),
         stock: { ...state.stock },
-        distributions: state.distributions.map((d) =>
-          typeof d === "object" && d !== null ? { ...(d as Record<string, unknown>) } : d,
-        ),
+        distributions: state.distributions.map((d) => ({
+          ...d,
+          package: { ...d.package },
+        })),
         nextSlip: state.nextSlip,
       };
     },

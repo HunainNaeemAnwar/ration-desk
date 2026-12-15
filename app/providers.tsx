@@ -13,12 +13,24 @@ import {
 } from "@/lib/ration-desk";
 import { loadDeskData, saveDeskData } from "@/lib/storage";
 
+export type DistributionEntry = {
+  slip: string;
+  cnic: string;
+  date: string;
+  package: Record<Item, number>;
+};
+
 type DeskContextValue = {
   families: Family[];
   stock: Record<Item, number>;
   lowStockItems: Item[];
+  distributions: DistributionEntry[];
   registerFamily: (input: FamilyInput) => Result<{ status: Status }>;
   addStock: (item: string, quantity: number) => Result;
+  distribute: (
+    cnic: string,
+    date: string,
+  ) => Result<{ slip: string; package: Record<Item, number> }>;
 };
 
 const DeskContext = createContext<DeskContextValue | null>(null);
@@ -26,6 +38,17 @@ const DeskContext = createContext<DeskContextValue | null>(null);
 function extractFamilies(data: DeskData): Family[] {
   if (data && typeof data === "object" && Array.isArray((data as { families?: unknown }).families)) {
     return (data as { families: Family[] }).families;
+  }
+  return [];
+}
+
+function extractDistributions(data: DeskData): DistributionEntry[] {
+  if (
+    data &&
+    typeof data === "object" &&
+    Array.isArray((data as { distributions?: unknown }).distributions)
+  ) {
+    return (data as { distributions: DistributionEntry[] }).distributions;
   }
   return [];
 }
@@ -41,12 +64,16 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
   const [lowStockItems, setLowStockItems] = useState<Item[]>(() =>
     deskRef.current.getLowStockItems(),
   );
+  const [distributions, setDistributions] = useState<DistributionEntry[]>(() =>
+    extractDistributions(deskRef.current.getData()),
+  );
 
   function syncFromDesk() {
     const data = deskRef.current.getData();
     setFamilies(extractFamilies(data));
     setStock(deskRef.current.getStock());
     setLowStockItems(deskRef.current.getLowStockItems());
+    setDistributions(extractDistributions(data));
     return data;
   }
 
@@ -72,9 +99,28 @@ export function DeskProvider({ children }: { children: React.ReactNode }) {
     return res;
   }
 
+  function distribute(
+    cnic: string,
+    date: string,
+  ): Result<{ slip: string; package: Record<Item, number> }> {
+    const res = deskRef.current.distribute(cnic, date);
+    if (res.ok) {
+      saveDeskData(syncFromDesk());
+    }
+    return res;
+  }
+
   return (
     <DeskContext.Provider
-      value={{ families, stock, lowStockItems, registerFamily, addStock }}
+      value={{
+        families,
+        stock,
+        lowStockItems,
+        distributions,
+        registerFamily,
+        addStock,
+        distribute,
+      }}
     >
       {children}
     </DeskContext.Provider>

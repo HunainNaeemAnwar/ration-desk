@@ -215,3 +215,31 @@ h2 {
   color: #57606a;
   font-weight: 600;
 }
+
+.slip-card {
+  border: 1px solid #aceebb;
+  background: #dafbe1;
+  color: #116329;
+  border-radius: 6px;
+  padding: 12px 14px;
+}
+
+.slip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.slip-meta {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.slip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
