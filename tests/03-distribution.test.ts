@@ -256,4 +256,69 @@ describe("03 Distribution: eligibility, packages, atomic stock, and slips", () =
       expect(next.slip).toBe("SLIP-0002");
     }
   });
+
+  it("R13-c / R20-a / R21-a: eligible extra large family (8+ members) gets Extra Large package (30/15/6/6/6) while 7 members gets Large", () => {
+    const desk = setupStockedDesk();
+    desk.registerFamily({
+      name: "Kamran Siddiqui",
+      cnic: "42101-7777777-1",
+      phone: "03007777771",
+      area: "Korangi",
+      members: 7,
+      income: 30000,
+    });
+    desk.registerFamily({
+      name: "Nadeem Qureshi",
+      cnic: "42201-8888888-2",
+      phone: "03008888882",
+      area: "Orangi",
+      members: 8,
+      income: 35000,
+    });
+
+    const largeRes = desk.distribute("42101-7777777-1", "2026-12-15");
+    expect(largeRes).toEqual({
+      ok: true,
+      slip: "SLIP-0001",
+      package: { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 },
+    });
+
+    const xlRes = desk.distribute("42201-8888888-2", "2026-12-15");
+    expect(xlRes).toEqual({
+      ok: true,
+      slip: "SLIP-0002",
+      package: { flour: 30, rice: 15, sugar: 6, oil: 6, daal: 6 },
+    });
+
+    expect(desk.getStock()).toEqual({
+      flour: 150,
+      rice: 175,
+      sugar: 90,
+      oil: 90,
+      daal: 90,
+    });
+  });
+
+  it("R13-c / R19-a: refuses Extra Large family when stock only covers Large package", () => {
+    const desk = createRationDesk();
+    desk.addStock("flour", 25); // Enough for Large (20), short for Extra Large (30)
+    desk.addStock("rice", 20);
+    desk.addStock("sugar", 10);
+    desk.addStock("oil", 10);
+    desk.addStock("daal", 10);
+
+    desk.registerFamily({
+      name: "Farhan Ali",
+      cnic: "42301-9999999-3",
+      phone: "03009999993",
+      area: "Lyari",
+      members: 9,
+      income: 40000,
+    });
+
+    const res = desk.distribute("42301-9999999-3", "2026-12-15");
+    expect(res).toEqual({ ok: false, error: "Not enough flour in stock" });
+    expect(desk.getStock().flour).toBe(25);
+    expect(desk.getData()).toMatchObject({ nextSlip: 1 });
+  });
 });

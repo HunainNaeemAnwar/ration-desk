@@ -103,6 +103,14 @@ const LARGE_PACKAGE: Record<Item, number> = {
   daal: 4,
 };
 
+const EXTRA_LARGE_PACKAGE: Record<Item, number> = {
+  flour: 30,
+  rice: 15,
+  sugar: 6,
+  oil: 6,
+  daal: 6,
+};
+
 function isValidDate(date: string): boolean {
   if (typeof date !== "string") return false;
   const match = DATE_RE.exec(date);
@@ -120,7 +128,13 @@ function isValidDate(date: string): boolean {
 }
 
 function getPackageForMembers(members: number): Record<Item, number> {
-  return members <= 4 ? { ...SMALL_PACKAGE } : { ...LARGE_PACKAGE };
+  if (members <= 4) {
+    return { ...SMALL_PACKAGE };
+  }
+  if (members <= 7) {
+    return { ...LARGE_PACKAGE };
+  }
+  return { ...EXTRA_LARGE_PACKAGE };
 }
 
 function formatSlip(num: number): string {
