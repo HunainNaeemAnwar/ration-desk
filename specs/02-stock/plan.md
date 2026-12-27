@@ -14,7 +14,7 @@ Implement `addStock`, `getStock`, and `getLowStockItems` in `lib/ration-desk.ts`
 | `app/providers.tsx` | changed | Exposes `stock`, `lowStockItems`, and `addStock` in `DeskProvider` |
 | `components/Nav.tsx` | changed | Adds `/stock` navigation link |
 | `components/StockForm.tsx` | new | Form to pick an item (with unit) and add a positive whole-number quantity |
-| `components/StockTable.tsx` | new | Shows current stock for all 5 items, low-stock warnings, and Small/Large package guide |
+| `components/StockTable.tsx` | new | Shows current stock for all 5 items, low-stock warnings, and Small/Large/Extra Large package guide |
 | `app/stock/page.tsx` | new | Composes `StockForm` and `StockTable` using `DeskProvider` |
 | `app/globals.css` | changed | Adds low-stock warning badge/banner styles |
 | `tests/02-stock.test.ts` | new | Vitest tests for R11–R15 and edge cases |
@@ -49,7 +49,7 @@ Stored inside the existing `DeskData` shape in `localStorage` (`ration-desk-v1`)
   - Low-stock warning banner when one or more items are below threshold.
   - Add Stock form with item selector (showing units: kg / litres) and quantity input, displaying validation errors or a confirmation message.
   - Current Stock table listing all 5 items, their unit, current quantity, and an `OK` or `Low` status badge.
-  - Package Sizes reference table showing Small (1–4 members) and Large (5+ members) quantities.
+  - Package Sizes reference table showing Small (1–4 members), Large (5–7 members), and Extra Large (8+ members) quantities.
 
 ## 6. Test plan
 | Test name | Checks criterion | Test file |

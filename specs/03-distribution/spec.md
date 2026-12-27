@@ -17,7 +17,8 @@ On distribution day, volunteers at the Karachi welfare desk need to verify a fam
 ## 3. Rules
 - R13: Each eligible family receives a package based on its member count:
   - Small (1 to 4 members): `flour` 10 kg, `rice` 5 kg, `sugar` 2 kg, `oil` 2 litres, `daal` 2 kg.
-  - Large (5 or more members): `flour` 20 kg, `rice` 10 kg, `sugar` 4 kg, `oil` 4 litres, `daal` 4 kg.
+  - Large (5 to 7 members): `flour` 20 kg, `rice` 10 kg, `sugar` 4 kg, `oil` 4 litres, `daal` 4 kg.
+  - Extra Large (8 or more members): `flour` 30 kg, `rice` 15 kg, `sugar` 6 kg, `oil` 6 litres, `daal` 6 kg.
 - R16: Only `eligible` families receive ration. `review` and `not_eligible` families are refused with a clear message (`"Family is under review and cannot receive ration"` / `"Family is not eligible for ration"`).
 - R17: A CNIC that is invalid (`"CNIC must look like 42101-1234567-1"`) or not registered (`"No family found with this CNIC"`) is refused.
 - R18: A family gets ration only once per calendar month (`YYYY-MM` extracted from the distribution date). A second request in the same month is refused (`"Family already received ration this month"`). A request in a different month is allowed.
@@ -28,7 +29,8 @@ On distribution day, volunteers at the Karachi welfare desk need to verify a fam
 
 ## 4. Acceptance criteria
 - R13-a / R20-a / R21-a: Given an `eligible` family with `3` members and enough stock, when distributing on `"2026-12-15"`, then it succeeds with slip `"SLIP-0001"`, returns `{ flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 }`, and reduces stock by those exact amounts.
-- R13-b / R20-a / R21-a: Given an `eligible` family with `6` members and enough stock, when distributing after one prior distribution, then it succeeds with slip `"SLIP-0002"`, returns `{ flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 }`, and reduces stock by those exact amounts.
+- R13-b / R20-a / R21-a: Given an `eligible` family with `6` members (`5–7`) and enough stock, when distributing after one prior distribution, then it succeeds with slip `"SLIP-0002"`, returns `{ flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 }`, and reduces stock by those exact amounts.
+- R13-c / R20-a / R21-a: Given an `eligible` family with `8` (or `8+`) members and enough stock, when distributing, then it succeeds, returns `{ flour: 30, rice: 15, sugar: 6, oil: 6, daal: 6 }`, and reduces stock by those exact amounts. If stock is enough for Large (`20` flour) but below Extra Large (`25` flour), distribution is refused with `"Not enough flour in stock"`.
 - R16-a: Given a `review` family, when distributing, then it is refused with a clear message and stock/slips do not change.
 - R16-b: Given a `not_eligible` family, when distributing, then it is refused with a clear message and stock/slips do not change.
 - R17-a: Given an unregistered CNIC (or malformed CNIC), when distributing, then it is refused with a clear message.
@@ -56,3 +58,4 @@ On distribution day, volunteers at the Karachi welfare desk need to verify a fam
 
 ## 8. Change log
 - v1 (2026-12-15): first version
+- v2 (2026-12-15): Change 2 — added Extra Large package for 8+ members (`Large` is now 5–7 members)
